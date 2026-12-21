@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace ArchFirm.Api.Dtos;
 
@@ -15,7 +16,9 @@ public record InquiryRequest(
     [MaxLength(120)] string? ProjectType,
     [MaxLength(120)] string? Budget,
     [Required, MinLength(10), MaxLength(4000)] string Message,
-    string? Website); // honeypot: must stay empty
+    // Honeypot. Named to match the field the frontend sends, which Netlify also
+    // recognises; see client/src/lib/enquiryForm.js.
+    [property: JsonPropertyName("bot-field")] string? BotField);
 
 public record ProjectImageDto(int Id, string Url, string Caption, int SortOrder);
 

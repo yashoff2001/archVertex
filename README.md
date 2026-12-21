@@ -215,10 +215,14 @@ directory, since UI settings take precedence over the file.
 ### Contact form
 
 Submissions are handled by Netlify Forms and appear under **Forms** in the site
-dashboard. Netlify finds the form by scanning the built HTML, so there is a
-hidden copy of it in `client/index.html` alongside the real React form in
-`client/src/pages/Contact.jsx`. **If you add or rename a field in one, change
-the other too** or that field will be silently dropped from submissions.
+dashboard.
+
+Netlify discovers forms by scanning built HTML, which it cannot do for a form
+React renders at runtime, so the build injects a hidden copy. Both that copy and
+the visible form are generated from one definition in
+`client/src/lib/enquiryForm.js` — **to add or rename a field, edit that file
+only**. The hidden form, the submitted payload and the validation rules all
+follow from it.
 
 Spam is filtered by Akismet, plus a `bot-field` honeypot. Check the Spam tab as
 well as All if a submission seems missing. Set up a notification email under

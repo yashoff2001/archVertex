@@ -1,6 +1,7 @@
 import { ApiError } from './apiError'
 import { staticApi } from './staticApi'
 import { submitToNetlify } from './netlifyForms'
+import { enquiryPayload } from './enquiryForm'
 
 /**
  * The site runs in one of two modes.
@@ -138,8 +139,11 @@ const liveApi = {
 export const api = {
   ...(USE_API ? liveApi : staticApi),
 
-  submitInquiry: (payload) =>
-    USE_API ? request('/inquiries', { method: 'POST', body: payload }) : submitToNetlify(payload),
+  // Both paths send the same field names, built from the shared form definition.
+  submitInquiry: (values) =>
+    USE_API
+      ? request('/inquiries', { method: 'POST', body: enquiryPayload(values) })
+      : submitToNetlify(values),
 
   login: (email, password) =>
     USE_API ? request('/auth/login', { method: 'POST', body: { email, password } }) : noBackend(),

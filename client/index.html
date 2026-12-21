@@ -11,22 +11,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=DM+Sans:opsz,wght@9..40,300..600&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <!--
-      Netlify detects forms by scanning the deployed HTML at build time, which
-      it cannot do for a form React renders at runtime. This hidden copy makes
-      the "enquiry" form discoverable; the real one lives in src/pages/Contact.jsx
-      and posts the same field names. Keep the two in step.
-    -->
-    <form name="enquiry" netlify netlify-honeypot="bot-field" hidden>
-      <input type="text" name="name" />
-      <input type="email" name="email" />
-      <input type="tel" name="phone" />
-      <input type="text" name="projectType" />
-      <input type="text" name="budget" />
-      <textarea name="message"></textarea>
-      <input type="text" name="bot-field" />
-    </form>
-
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

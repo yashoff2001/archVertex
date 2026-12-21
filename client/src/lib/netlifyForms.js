@@ -1,26 +1,17 @@
 import { ApiError } from './apiError'
+import { NETLIFY_FORM_NAME, enquiryPayload } from './enquiryForm'
 
 /**
- * Netlify captures form submissions from any static site it hosts: it scans the
- * deployed HTML at build time for a form marked `data-netlify="true"`, then
- * accepts urlencoded POSTs to it. The detectable form lives in index.html;
- * this posts the same field names so the two line up.
+ * Netlify accepts urlencoded POSTs to any form it discovered in the built HTML.
+ * The field names come from enquiryForm.js, the same definition that generates
+ * that hidden form, so the two always agree.
  *
  * Submissions appear under Forms in the Netlify dashboard.
  */
-export const NETLIFY_FORM_NAME = 'enquiry'
-
-export async function submitToNetlify(payload) {
+export async function submitToNetlify(values) {
   const body = new URLSearchParams({
     'form-name': NETLIFY_FORM_NAME,
-    name: payload.name ?? '',
-    email: payload.email ?? '',
-    phone: payload.phone ?? '',
-    projectType: payload.projectType ?? '',
-    budget: payload.budget ?? '',
-    message: payload.message ?? '',
-    // Netlify's own honeypot field, declared on the form in index.html.
-    'bot-field': payload.website ?? '',
+    ...enquiryPayload(values),
   })
 
   let res

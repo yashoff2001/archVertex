@@ -15,7 +15,7 @@ public class InquiriesController(AppDbContext db, ILogger<InquiriesController> l
     public async Task<IActionResult> Create([FromBody] InquiryRequest req)
     {
         // Honeypot: real users never see or fill this field.
-        if (!string.IsNullOrWhiteSpace(req.Website))
+        if (!string.IsNullOrWhiteSpace(req.BotField))
         {
             log.LogInformation("Discarded honeypot inquiry from {Email}", req.Email);
             return Accepted(new { message = "Thank you — we'll be in touch shortly." });

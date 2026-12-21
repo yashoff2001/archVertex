@@ -1,48 +1,60 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { budgetBands, projectTypes, site } from '../config'
+import {
+  HONEYPOT_FIELD,
+  emptyEnquiry,
+  enquiryFields,
+  validateEnquiry,
+} from '../lib/enquiryForm'
 import { PageHeader } from '../components/PageHeader'
 import { Button, Reveal } from '../components/ui'
 import { Icon } from '../components/Icon'
 
-const empty = {
-  name: '',
-  email: '',
-  phone: '',
-  projectType: '',
-  budget: '',
-  message: '',
-  website: '', // honeypot
-}
+/** Select options live in config.js so they can be edited without touching code. */
+const optionSets = { projectTypes, budgetBands }
 
-function validate(values) {
-  const errors = {}
-  if (!values.name.trim()) errors.name = 'Please tell us your name.'
-  if (!values.email.trim()) errors.email = 'We need an email address to reply to.'
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))
-    errors.email = 'That does not look like a valid email address.'
-  if (values.message.trim().length < 10)
-    errors.message = 'A sentence or two about the project, please.'
-  return errors
-}
+/** Field descriptors, keyed by name, so the layout below can pick them out. */
+const f = Object.fromEntries(enquiryFields.map((field) => [field.name, field]))
 
 export default function Contact() {
-  const [values, setValues] = useState(empty)
+  const [values, setValues] = useState(emptyEnquiry)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [serverError, setServerError] = useState(null)
+
+  // Bumped on a failed submit. Focus has to wait for React to commit the new
+  // errors, otherwise there is no [aria-invalid] element in the DOM to find.
+  const [focusTick, setFocusTick] = useState(0)
+  const firstRender = useRef(true)
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    document.querySelector('[aria-invalid="true"]')?.focus()
+  }, [focusTick])
 
   const update = (field) => (e) => {
     setValues((v) => ({ ...v, [field]: e.target.value }))
     if (errors[field]) setErrors((p) => ({ ...p, [field]: undefined }))
   }
 
+  /** Common props for a field, so each call site only names the field. */
+  const bind = (name) => ({
+    field: f[name],
+    value: values[name],
+    onChange: update(name),
+    error: errors[name],
+  })
+
   async function onSubmit(e) {
     e.preventDefault()
-    const found = validate(values)
+    const found = validateEnquiry(values)
     setErrors(found)
     if (Object.keys(found).length) {
-      document.querySelector('[aria-invalid="true"]')?.focus()
+      setFocusTick((n) => n + 1)
       return
     }
 
@@ -51,7 +63,7 @@ export default function Contact() {
     try {
       await api.submitInquiry(values)
       setStatus('sent')
-      setValues(empty)
+      setValues(emptyEnquiry())
     } catch (err) {
       setStatus('error')
       setServerError(err.message)
@@ -114,72 +126,28 @@ export default function Contact() {
             ) : (
               <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <Field
-                    label="Your name"
-                    required
-                    value={values.name}
-                    onChange={update('name')}
-                    error={errors.name}
-                    autoComplete="name"
-                  />
-                  <Field
-                    label="Email address"
-                    type="email"
-                    required
-                    value={values.email}
-                    onChange={update('email')}
-                    error={errors.email}
-                    autoComplete="email"
-                  />
-                  <Field
-                    label="Telephone"
-                    type="tel"
-                    value={values.phone}
-                    onChange={update('phone')}
-                    autoComplete="tel"
-                    hint="Optional"
-                  />
-                  <Select
-                    label="Project type"
-                    value={values.projectType}
-                    onChange={update('projectType')}
-                    options={projectTypes}
-                    placeholder="Select one"
-                  />
+                  <Field {...bind('name')} />
+                  <Field {...bind('email')} />
+                  <Field {...bind('phone')} />
+                  <Select {...bind('projectType')} />
                 </div>
 
-                <Select
-                  label="Indicative budget"
-                  value={values.budget}
-                  onChange={update('budget')}
-                  options={budgetBands}
-                  placeholder="Select a range"
-                  hint="A rough band is fine — it helps us advise sensibly."
-                />
+                <Select {...bind('budget')} />
 
-                <Field
-                  as="textarea"
-                  label="About the project"
-                  required
-                  rows={7}
-                  value={values.message}
-                  onChange={update('message')}
-                  error={errors.message}
-                  placeholder="The site, what you want to do with it, and anything you already know about constraints or timing."
-                />
+                <Field {...bind('message')} />
 
-                {/* Honeypot: hidden from people, filled by naive bots. Netlify rejects
-                    any submission that carries a value here, and the .NET API
-                    discards it too. */}
+                {/* Honeypot: hidden from people, filled by naive bots. Netlify
+                    discards any submission carrying a value here, and the .NET
+                    API does the same. */}
                 <div aria-hidden className="absolute left-[-9999px] h-px w-px overflow-hidden">
-                  <label htmlFor="bot-field">Do not fill this in</label>
+                  <label htmlFor={HONEYPOT_FIELD}>Do not fill this in</label>
                   <input
-                    id="bot-field"
-                    name="bot-field"
+                    id={HONEYPOT_FIELD}
+                    name={HONEYPOT_FIELD}
                     tabIndex={-1}
                     autoComplete="off"
-                    value={values.website}
-                    onChange={update('website')}
+                    value={values[HONEYPOT_FIELD]}
+                    onChange={update(HONEYPOT_FIELD)}
                   />
                 </div>
 
@@ -213,56 +181,77 @@ const fieldClass =
   'w-full rounded-2xl border bg-shell-50 px-5 py-3.5 text-base text-ink-900 transition-colors duration-200 ' +
   'placeholder:text-ink-500/55 focus:border-clay-500 focus:outline-none'
 
-function Field({ label, as = 'input', error, hint, required, className = '', ...rest }) {
-  const id = label.toLowerCase().replace(/[^a-z]+/g, '-')
-  const Tag = as
+/**
+ * Both controls take a descriptor from enquiryForm.js, so the input's `name`
+ * is the submitted key rather than something derived from the label.
+ */
+function FieldLabel({ field, error }) {
   return (
-    <div className={`flex flex-col gap-2 ${as === 'textarea' ? '' : ''} ${className}`}>
-      <label htmlFor={id} className="text-sm font-medium text-ink-900">
-        {label}
-        {required && <span className="ml-1 text-clay-600">*</span>}
-        {hint && !error && <span className="ml-2 font-normal text-ink-500">{hint}</span>}
-      </label>
+    <label htmlFor={field.name} className="text-sm font-medium text-ink-900">
+      {field.label}
+      {field.required && <span className="ml-1 text-clay-600">*</span>}
+      {field.hint && !error && <span className="ml-2 font-normal text-ink-500">{field.hint}</span>}
+    </label>
+  )
+}
+
+function FieldError({ field, error }) {
+  if (!error) return null
+  return (
+    <p id={`${field.name}-error`} className="text-sm text-clay-600">
+      {error}
+    </p>
+  )
+}
+
+function Field({ field, value, onChange, error }) {
+  const Tag = field.control === 'textarea' ? 'textarea' : 'input'
+  return (
+    <div className="flex flex-col gap-2">
+      <FieldLabel field={field} error={error} />
       <Tag
-        id={id}
-        name={id}
-        required={required}
+        id={field.name}
+        name={field.name}
+        type={field.control === 'textarea' ? undefined : field.type}
+        rows={field.rows}
+        placeholder={field.placeholder}
+        autoComplete={field.autoComplete}
+        required={Boolean(field.required)}
+        value={value}
+        onChange={onChange}
         aria-invalid={error ? 'true' : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={error ? `${field.name}-error` : undefined}
         className={`${fieldClass} ${error ? 'border-clay-500' : 'border-ink-900/15'}`}
-        {...rest}
       />
-      {error && (
-        <p id={`${id}-error`} className="text-sm text-clay-600">{error}</p>
-      )}
+      <FieldError field={field} error={error} />
     </div>
   )
 }
 
-function Select({ label, options, placeholder, hint, value, onChange }) {
-  const id = label.toLowerCase().replace(/[^a-z]+/g, '-')
+function Select({ field, value, onChange, error }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium text-ink-900">
-        {label}
-        {hint && <span className="ml-2 font-normal text-ink-500">{hint}</span>}
-      </label>
+      <FieldLabel field={field} error={error} />
       <select
-        id={id}
-        name={id}
+        id={field.name}
+        name={field.name}
         value={value}
         onChange={onChange}
-        className={`${fieldClass} border-ink-900/15 appearance-none bg-[length:1rem] bg-[right_1.25rem_center] bg-no-repeat pr-12`}
+        aria-invalid={error ? 'true' : undefined}
+        className={`${fieldClass} appearance-none border-ink-900/15 bg-[length:1rem] bg-[right_1.25rem_center] bg-no-repeat pr-12`}
         style={{
           backgroundImage:
             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236B635A' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E\")",
         }}
       >
-        <option value="">{placeholder}</option>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
+        <option value="">{field.placeholder}</option>
+        {(optionSets[field.optionsKey] ?? []).map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
         ))}
       </select>
+      <FieldError field={field} error={error} />
     </div>
   )
 }
