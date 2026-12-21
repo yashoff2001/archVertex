@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  /* Warm modern palette — soft neutrals with clay and olive accents */
+  --color-shell-50:  #FDFBF7;
+  --color-shell-100: #FAF6EF;
+  --color-shell-200: #F2EBE0;
+  --color-shell-300: #E6DACA;
+  --color-shell-400: #D3C3AD;
+
+  --color-ink-500: #6B635A;
+  --color-ink-700: #463F38;
+  --color-ink-900: #2A2522;
+
+  --color-clay-400: #C98059;
+  --color-clay-500: #B4603C;
+  --color-clay-600: #95492B;
+
+  --color-olive-400: #8E9479;
+  --color-olive-500: #6F7659;
+  --color-olive-600: #555B43;
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xs: 0.375rem;
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.75rem;
+
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-shell-100 text-ink-700 font-sans antialiased;
+    font-synthesis-weight: none;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display text-ink-900;
+    font-variation-settings: "SOFT" 20, "WONK" 0;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    @apply bg-clay-500 text-shell-50;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-clay-500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility shell-grid {
+  /* Consistent page gutter used by every section */
+  @apply mx-auto w-full max-w-[82rem] px-6 sm:px-8 lg:px-12;
+}
+
+@utility hairline {
+  @apply border-ink-900/10;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: opacity 0.7s var(--ease-soft), transform 0.7s var(--ease-soft);
+}
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
