@@ -1,0 +1,38 @@
+# Netlify build configuration.
+#
+# The frontend is not at the repository root — it lives in client/ alongside a
+# .NET API that Netlify does not build. `base` points the build there; without
+# it Netlify finds no package.json, publishes the bare repo root and every
+# request 404s.
+
+[build]
+  base    = "client"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Leave VITE_USE_API unset: the deployed site reads content from src/data.
+  # Set it to "true" only if you also deploy the .NET API and point
+  # VITE_API_BASE at it.
+
+# The site is a single-page app: React Router owns the URL once loaded, but a
+# cold request for /projects/clay-court-house must still be served index.html
+# rather than looking for a file at that path.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    # Vite fingerprints these filenames, so they can be cached indefinitely.
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options        = "DENY"
+    Referrer-Policy        = "strict-origin-when-cross-origin"

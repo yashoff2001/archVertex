@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:api": "vite --mode api",
+    "build:api": "vite build --mode api"
   },
   "dependencies": {
     "react": "^19.3.1",

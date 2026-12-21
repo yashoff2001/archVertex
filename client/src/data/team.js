@@ -1,0 +1,48 @@
+const photo = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=80`
+
+export const team = [
+  {
+    id: 1,
+    name: 'Mara Oyelaran',
+    role: 'Founding Partner',
+    sortOrder: 1,
+    published: true,
+    photoUrl: photo('photo-1573496359142-b8d87734a5a2'),
+    email: 'mara@terra-atelier.test',
+    linkedIn: '',
+    bio: 'Mara founded the studio in 2011 after a decade on large civic projects. She leads design across the practice and still draws by hand at the start of every job.',
+  },
+  {
+    id: 2,
+    name: 'Tomas Reiniger',
+    role: 'Partner, Technical',
+    sortOrder: 2,
+    published: true,
+    photoUrl: photo('photo-1472099645785-5658abf4ff4e'),
+    email: 'tomas@terra-atelier.test',
+    linkedIn: '',
+    bio: 'Tomas runs delivery and detailing. He is a Passivhaus-certified designer and the reason our buildings tend to come in close to the modelled energy figures.',
+  },
+  {
+    id: 3,
+    name: 'Ines Ferreira',
+    role: 'Associate, Interiors',
+    sortOrder: 3,
+    published: true,
+    photoUrl: photo('photo-1580489944761-15a19d654956'),
+    email: 'ines@terra-atelier.test',
+    linkedIn: '',
+    bio: 'Ines leads interior architecture and material research. She keeps the studio\u2019s sample library, which has quietly taken over most of the second floor.',
+  },
+  {
+    id: 4,
+    name: 'Daniel Whitbourne',
+    role: 'Associate, Urbanism',
+    sortOrder: 4,
+    published: true,
+    photoUrl: photo('photo-1507003211169-0a1dd7228f2d'),
+    email: 'daniel@terra-atelier.test',
+    linkedIn: '',
+    bio: 'Daniel works on master planning and housing. Before joining he spent six years in local-authority planning, which proves useful roughly once a week.',
+  },
+]

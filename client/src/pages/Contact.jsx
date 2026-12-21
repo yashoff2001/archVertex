@@ -168,12 +168,14 @@ export default function Contact() {
                   placeholder="The site, what you want to do with it, and anything you already know about constraints or timing."
                 />
 
-                {/* Honeypot — hidden from people, catches naive bots. */}
+                {/* Honeypot: hidden from people, filled by naive bots. Netlify rejects
+                    any submission that carries a value here, and the .NET API
+                    discards it too. */}
                 <div aria-hidden className="absolute left-[-9999px] h-px w-px overflow-hidden">
-                  <label htmlFor="website">Website</label>
+                  <label htmlFor="bot-field">Do not fill this in</label>
                   <input
-                    id="website"
-                    name="website"
+                    id="bot-field"
+                    name="bot-field"
                     tabIndex={-1}
                     autoComplete="off"
                     value={values.website}

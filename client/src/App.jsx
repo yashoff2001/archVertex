@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './lib/auth'
+import { USE_API } from './lib/api'
 import { HeroProvider } from './lib/hero'
 import { Layout } from './components/Layout'
 import { Spinner } from './components/ui'
@@ -20,6 +21,7 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 
 /* The whole admin bundle is split out — public visitors never download it. */
 const Login = lazy(() => import('./pages/admin/Login'))
+const CmsUnavailable = lazy(() => import('./pages/admin/CmsUnavailable'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
 const ProjectsAdmin = lazy(() => import('./pages/admin/ProjectsAdmin'))
 const ProjectEdit = lazy(() => import('./pages/admin/ProjectEdit'))
@@ -58,19 +60,27 @@ export default function App() {
               </Route>
 
               {/* ------------------------------------------------- admin */}
-              <Route path="admin/login" element={<Login />} />
-              <Route path="admin" element={<RequireAuth />}>
-                <Route element={<AdminLayout />}>
-                  <Route index element={<Dashboard />} />
-                  <Route path="projects" element={<ProjectsAdmin />} />
-                  <Route path="projects/:id" element={<ProjectEdit />} />
-                  <Route path="services" element={<ServicesAdmin />} />
-                  <Route path="team" element={<TeamAdmin />} />
-                  <Route path="journal" element={<JournalAdmin />} />
-                  <Route path="journal/:id" element={<JournalEdit />} />
-                  <Route path="inquiries" element={<InquiriesAdmin />} />
-                </Route>
-              </Route>
+              {/* A static build has no API to authenticate against, so every
+                  /admin path explains that instead of offering a login form. */}
+              {USE_API ? (
+                <>
+                  <Route path="admin/login" element={<Login />} />
+                  <Route path="admin" element={<RequireAuth />}>
+                    <Route element={<AdminLayout />}>
+                      <Route index element={<Dashboard />} />
+                      <Route path="projects" element={<ProjectsAdmin />} />
+                      <Route path="projects/:id" element={<ProjectEdit />} />
+                      <Route path="services" element={<ServicesAdmin />} />
+                      <Route path="team" element={<TeamAdmin />} />
+                      <Route path="journal" element={<JournalAdmin />} />
+                      <Route path="journal/:id" element={<JournalEdit />} />
+                      <Route path="inquiries" element={<InquiriesAdmin />} />
+                    </Route>
+                  </Route>
+                </>
+              ) : (
+                <Route path="admin/*" element={<CmsUnavailable />} />
+              )}
             </Routes>
           </Suspense>
         </HeroProvider>

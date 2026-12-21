@@ -1,5 +1,25 @@
+import { ApiError } from './apiError'
+import { staticApi } from './staticApi'
+import { submitToNetlify } from './netlifyForms'
+
+/**
+ * The site runs in one of two modes.
+ *
+ *   static (default) — public content comes from src/data, and the contact form
+ *     posts to Netlify Forms. No backend, deploys anywhere. The /admin CMS is
+ *     unavailable, since there is nothing to save to.
+ *
+ *   api — everything talks to the .NET API in ../../server, including the CMS.
+ *     Enable with VITE_USE_API=true: `npm run dev:api`.
+ */
+export const USE_API = import.meta.env.VITE_USE_API === 'true'
+
 const BASE = import.meta.env.VITE_API_BASE ?? '/api'
 const TOKEN_KEY = 'terra.admin.token'
+
+export { ApiError }
+
+/* ------------------------------------------------------------------ session */
 
 export function getToken() {
   try {
@@ -35,14 +55,7 @@ export function getSession() {
   }
 }
 
-export class ApiError extends Error {
-  constructor(message, status, details) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.details = details
-  }
-}
+/* ------------------------------------------------------------------ request */
 
 async function request(path, { method = 'GET', body, auth = false, signal } = {}) {
   const headers = {}
@@ -96,8 +109,18 @@ function safeJson(text) {
   }
 }
 
-export const api = {
-  // ---- public ----
+/** Every admin call fails the same way when there is no backend to call. */
+const noBackend = () =>
+  Promise.reject(
+    new ApiError(
+      'The studio CMS needs the .NET API. Run it locally and start the site with `npm run dev:api`.',
+      503,
+    ),
+  )
+
+/* ---------------------------------------------------------------- public api */
+
+const liveApi = {
   projects: (params = {}) => {
     const q = new URLSearchParams(
       Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''),
@@ -110,41 +133,48 @@ export const api = {
   team: () => request('/team'),
   journal: () => request('/journal'),
   journalPost: (slug) => request(`/journal/${encodeURIComponent(slug)}`),
-  submitInquiry: (payload) => request('/inquiries', { method: 'POST', body: payload }),
+}
 
-  // ---- auth ----
-  login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
+export const api = {
+  ...(USE_API ? liveApi : staticApi),
 
-  // ---- admin ----
-  admin: {
-    stats: () => request('/admin/stats', { auth: true }),
+  submitInquiry: (payload) =>
+    USE_API ? request('/inquiries', { method: 'POST', body: payload }) : submitToNetlify(payload),
 
-    projects: () => request('/admin/projects', { auth: true }),
-    project: (id) => request(`/admin/projects/${id}`, { auth: true }),
-    createProject: (body) => request('/admin/projects', { method: 'POST', body, auth: true }),
-    updateProject: (id, body) => request(`/admin/projects/${id}`, { method: 'PUT', body, auth: true }),
-    deleteProject: (id) => request(`/admin/projects/${id}`, { method: 'DELETE', auth: true }),
+  login: (email, password) =>
+    USE_API ? request('/auth/login', { method: 'POST', body: { email, password } }) : noBackend(),
 
-    services: () => request('/admin/services', { auth: true }),
-    createService: (body) => request('/admin/services', { method: 'POST', body, auth: true }),
-    updateService: (id, body) => request(`/admin/services/${id}`, { method: 'PUT', body, auth: true }),
-    deleteService: (id) => request(`/admin/services/${id}`, { method: 'DELETE', auth: true }),
+  admin: USE_API
+    ? {
+        stats: () => request('/admin/stats', { auth: true }),
 
-    team: () => request('/admin/team', { auth: true }),
-    createMember: (body) => request('/admin/team', { method: 'POST', body, auth: true }),
-    updateMember: (id, body) => request(`/admin/team/${id}`, { method: 'PUT', body, auth: true }),
-    deleteMember: (id) => request(`/admin/team/${id}`, { method: 'DELETE', auth: true }),
+        projects: () => request('/admin/projects', { auth: true }),
+        project: (id) => request(`/admin/projects/${id}`, { auth: true }),
+        createProject: (body) => request('/admin/projects', { method: 'POST', body, auth: true }),
+        updateProject: (id, body) => request(`/admin/projects/${id}`, { method: 'PUT', body, auth: true }),
+        deleteProject: (id) => request(`/admin/projects/${id}`, { method: 'DELETE', auth: true }),
 
-    journal: () => request('/admin/journal', { auth: true }),
-    post: (id) => request(`/admin/journal/${id}`, { auth: true }),
-    createPost: (body) => request('/admin/journal', { method: 'POST', body, auth: true }),
-    updatePost: (id, body) => request(`/admin/journal/${id}`, { method: 'PUT', body, auth: true }),
-    deletePost: (id) => request(`/admin/journal/${id}`, { method: 'DELETE', auth: true }),
+        services: () => request('/admin/services', { auth: true }),
+        createService: (body) => request('/admin/services', { method: 'POST', body, auth: true }),
+        updateService: (id, body) => request(`/admin/services/${id}`, { method: 'PUT', body, auth: true }),
+        deleteService: (id) => request(`/admin/services/${id}`, { method: 'DELETE', auth: true }),
 
-    inquiries: (handled) =>
-      request(`/admin/inquiries${handled === undefined ? '' : `?handled=${handled}`}`, { auth: true }),
-    setInquiryHandled: (id, value) =>
-      request(`/admin/inquiries/${id}/handled?value=${value}`, { method: 'PATCH', auth: true }),
-    deleteInquiry: (id) => request(`/admin/inquiries/${id}`, { method: 'DELETE', auth: true }),
-  },
+        team: () => request('/admin/team', { auth: true }),
+        createMember: (body) => request('/admin/team', { method: 'POST', body, auth: true }),
+        updateMember: (id, body) => request(`/admin/team/${id}`, { method: 'PUT', body, auth: true }),
+        deleteMember: (id) => request(`/admin/team/${id}`, { method: 'DELETE', auth: true }),
+
+        journal: () => request('/admin/journal', { auth: true }),
+        post: (id) => request(`/admin/journal/${id}`, { auth: true }),
+        createPost: (body) => request('/admin/journal', { method: 'POST', body, auth: true }),
+        updatePost: (id, body) => request(`/admin/journal/${id}`, { method: 'PUT', body, auth: true }),
+        deletePost: (id) => request(`/admin/journal/${id}`, { method: 'DELETE', auth: true }),
+
+        inquiries: (handled) =>
+          request(`/admin/inquiries${handled === undefined ? '' : `?handled=${handled}`}`, { auth: true }),
+        setInquiryHandled: (id, value) =>
+          request(`/admin/inquiries/${id}/handled?value=${value}`, { method: 'PATCH', auth: true }),
+        deleteInquiry: (id) => request(`/admin/inquiries/${id}`, { method: 'DELETE', auth: true }),
+      }
+    : new Proxy({}, { get: () => noBackend }),
 }

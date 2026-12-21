@@ -36,6 +36,25 @@ The firm name, contact details and all page content are placeholders — see
 
 ---
 
+## Two modes
+
+The site builds in either of two modes, which is what makes it deployable for
+free while keeping the CMS available when you want it.
+
+| | Content from | Contact form | `/admin` CMS |
+|---|---|---|---|
+| **static** (default) | `client/src/data/` | Netlify Forms | Unavailable |
+| **api** | the .NET API | the .NET API | Full CRUD |
+
+Static mode is what deploys. It needs no backend, no database and no secrets,
+so the whole site is a free static deploy. API mode is for editing content
+through the CMS locally.
+
+```bash
+npm run dev        # static mode — no backend needed
+npm run dev:api    # api mode — expects the .NET API on :5199
+```
+
 ## Running it
 
 Two processes. Open two terminals.
@@ -55,7 +74,7 @@ six services, four team members, three journal posts and one admin account.
 ```bash
 cd client
 npm install
-npm run dev
+npm run dev:api    # or `npm run dev` for static mode, which needs no API
 ```
 
 Vite proxies `/api/*` through to the API, so there is no CORS fiddling in development.
@@ -77,25 +96,28 @@ change them before this is reachable by anyone else, and see
 
 ```
 Arch/
-├── client/                         React + Tailwind frontend
-│   ├── src/
-│   │   ├── components/             Header, Footer, Layout, ProjectCard, Prose, Icon, ui
-│   │   ├── lib/                    api client, auth context, hero context, hooks, formatters
-│   │   ├── pages/                  public pages
-│   │   │   └── admin/              CMS pages
-│   │   ├── config.js               ← firm name, contact details, nav, form options
-│   │   ├── index.css               Tailwind theme tokens
-│   │   └── App.jsx                 routes
-│   └── vite.config.js              dev server + /api proxy
+├── netlify.toml                    Netlify build config (base dir, SPA redirect)
 │
-└── server/
-    └── ArchFirm.Api/
-        ├── Controllers/            public + admin endpoints
-        ├── Data/                   DbContext, migrations, seed data
-        ├── Dtos/                   request/response records
-        ├── Models/                 EF entities
-        ├── Services/               JWT issuing, slug generation
-        └── Program.cs              DI, auth, CORS, pipeline
+├── client/                         React + Tailwind frontend
+│   ├── index.html                  page metadata + hidden Netlify form
+│   ├── vite.config.js              dev server, /api proxy
+│   └── src/
+│       ├── data/                   ← site content for the static build
+│       ├── components/             Header, Footer, Layout, ProjectCard, Prose, ui
+│       ├── lib/                    api client (static + live), auth, hooks
+│       ├── pages/                  public pages
+│       │   └── admin/              CMS pages (api mode only)
+│       ├── config.js               ← firm name, contact details, nav, form options
+│       ├── index.css               Tailwind theme tokens
+│       └── App.jsx                 routes
+│
+└── server/ArchFirm.Api/            ASP.NET Core API
+    ├── Controllers/                public + admin endpoints
+    ├── Data/                       DbContext, migrations, seed data
+    ├── Dtos/                       request/response records
+    ├── Models/                     EF entities
+    ├── Services/                   JWT issuing, slug generation
+    └── Program.cs                  DI, auth, CORS, pipeline
 ```
 
 ---
@@ -153,8 +175,9 @@ block as `shell` (warm neutrals), `ink` (text), `clay` (terracotta accent) and
 `olive` (secondary). Fonts are Fraunces for display and DM Sans for body, loaded
 in `index.html`.
 
-**Content** — everything else is editable through the CMS at `/admin`: projects,
-services, team, journal posts.
+**Content** — in static mode, edit the files in `client/src/data/`
+(`projects.js`, `services.js`, `team.js`, `journal.js`) and push; Netlify
+rebuilds automatically. In api mode, use the CMS at `/admin`.
 
 **Images** — the seeded content uses Unsplash URLs as placeholders. The CMS takes
 image URLs, so point them at your own photography or a CDN. There is no file
@@ -169,10 +192,42 @@ block so you can still sign in.
 
 ---
 
+## Deploying to Netlify
+
+The repository root holds `netlify.toml`, which is the whole configuration:
+
+```toml
+[build]
+  base    = "client"      # the frontend is not at the repo root
+  command = "npm run build"
+  publish = "dist"
+```
+
+Connect the repo in Netlify and it builds on every push to `main`. No
+environment variables are required.
+
+**If you see "Page not found"** after connecting the repo, Netlify is almost
+certainly publishing the repository root instead of `client/dist`. Check that
+`netlify.toml` is committed at the root, and that nothing in the Netlify UI
+(Site configuration to Build and deploy) overrides the base, command or publish
+directory, since UI settings take precedence over the file.
+
+### Contact form
+
+Submissions are handled by Netlify Forms and appear under **Forms** in the site
+dashboard. Netlify finds the form by scanning the built HTML, so there is a
+hidden copy of it in `client/index.html` alongside the real React form in
+`client/src/pages/Contact.jsx`. **If you add or rename a field in one, change
+the other too** or that field will be silently dropped from submissions.
+
+Spam is filtered by Akismet, plus a `bot-field` honeypot. Check the Spam tab as
+well as All if a submission seems missing. Set up a notification email under
+Forms to Form notifications, otherwise submissions sit in the dashboard unseen.
+
 ## Before you deploy
 
-This runs correctly out of the box for local development. A few things must
-change before it is public:
+These apply only if you deploy the .NET API. The static Netlify deploy needs
+none of them.
 
 1. **Set a real JWT signing key.** `appsettings.Development.json` contains a
    throwaway key for local use. In production supply your own via environment

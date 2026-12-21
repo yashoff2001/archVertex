@@ -1,0 +1,40 @@
+const cover = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&q=80`
+
+export const journal = [
+  {
+    id: 1,
+    title: 'What rammed earth actually costs',
+    slug: 'what-rammed-earth-actually-costs',
+    author: 'Tomas Reiniger',
+    tag: 'Materials',
+    published: true,
+    publishedAt: '2025-09-14T12:00:00Z',
+    coverImageUrl: cover('photo-1600596542815-ffad4c1539a9'),
+    excerpt: 'The honest numbers from Clay Court House, including the ones that surprised us.',
+    body: 'Clients ask about rammed earth because it looks extraordinary and sounds cheap. It is not cheap. Here is where the money actually went on Clay Court House.\n\n## Formwork dominates\n\nRoughly 40% of the wall cost was formwork and labour, not material. The soil was free \u2014 it came off the site \u2014 but the plywood, the ties and the crew who placed and compacted 180 cubic metres of it were not.\n\n## Where it pays back\n\nThe wall is structure, insulation mass, interior finish and exterior finish in one. Strip out the plasterboard, render, paint and service battens you would otherwise need and the gap narrows considerably. Over thirty years, with no cooling plant to replace, it closes.\n\n## What we would change\n\nWe would stabilise a slightly higher proportion of the mix. Two sections needed patching after an early rain event, and the repair is never quite invisible.',
+  },
+  {
+    id: 2,
+    title: 'Designing for the second owner',
+    slug: 'designing-for-the-second-owner',
+    author: 'Mara Oyelaran',
+    tag: 'Practice',
+    published: true,
+    publishedAt: '2025-07-02T12:00:00Z',
+    coverImageUrl: cover('photo-1497366754035-f200968a6e72'),
+    excerpt: 'The most sustainable building is the one somebody still wants in forty years.',
+    body: 'Embodied carbon calculations usually assume a sixty-year life. Most buildings are gutted long before that, not because they fall down but because nobody can think of anything to do with them.\n\n## Generous structure, loose fit\n\nFloor-to-floor heights that allow a change of use. Spans that do not lock you into one plan. Risers with spare capacity. These cost money up front and are invisible in photographs, which is why they are the first things cut.\n\n## Be legible\n\nA future architect should be able to read your building in an afternoon. Keep structure separate from services, separate from skin, separate from fit-out. Label things. Leave the drawings somewhere findable.',
+  },
+  {
+    id: 3,
+    title: 'Eleven weeks of mass timber',
+    slug: 'eleven-weeks-of-mass-timber',
+    author: 'Daniel Whitbourne',
+    tag: 'Construction',
+    published: true,
+    publishedAt: '2025-04-23T12:00:00Z',
+    coverImageUrl: cover('photo-1545324418-cc1a3fa10c00'),
+    excerpt: 'What we learned craning sixty-four CLT homes into a live residential street.',
+    body: 'The headline on Alder Lane was speed: superstructure topped out eleven weeks after the first panel landed. The useful lessons are smaller than that.\n\n## Sequencing is the whole job\n\nPanels arrive in the order the crane will lift them, which means the fabrication schedule is really the construction schedule. One late design change to a stair core pushed three deliveries and cost four days.\n\n## Protect the timber\n\nWe budgeted for temporary roofing from day one. The scheme next door did not, and spent six weeks drying out panels that had sat in Oregon rain.',
+  },
+]
