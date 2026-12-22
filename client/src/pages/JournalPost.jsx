@@ -34,16 +34,16 @@ export default function JournalPost() {
           Journal
         </Link>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.14em] text-ink-500">
+        <div className="mt-8 flex flex-wrap items-center gap-3 label-xs text-ink-500">
           {post.tag && (
-            <span className="rounded-full bg-clay-500/10 px-3 py-1 text-clay-600">{post.tag}</span>
+            <span className="rounded-full border hairline px-3 py-1 text-ink-900">{post.tag}</span>
           )}
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-          <span aria-hidden className="h-px w-3 bg-ink-900/20" />
+          <span aria-hidden className="h-px w-4 bg-ink-900/20" />
           <span>{readingTime(post.body)} min read</span>
         </div>
 
-        <h1 className="mt-5 text-[2.25rem] leading-[1.1] font-light sm:text-5xl">{post.title}</h1>
+        <h1 className="display mt-6 text-[2.5rem] sm:text-[3.5rem] lg:text-[4rem]">{post.title}</h1>
 
         {post.excerpt && (
           <p className="mt-6 text-lg leading-relaxed text-ink-500 sm:text-xl">{post.excerpt}</p>
@@ -73,9 +73,9 @@ export default function JournalPost() {
       </div>
 
       <div className="mx-auto mt-16 max-w-3xl border-t hairline pt-10">
-        <Button to="/contact" variant="outline" className="group">
+        <Button to="/contact" variant="outline">
           Talk to us about your project
-          <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover:translate-x-1" />
+          <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover/btn:translate-x-1" />
         </Button>
       </div>
     </article>

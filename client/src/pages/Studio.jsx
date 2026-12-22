@@ -44,11 +44,11 @@ export default function Studio() {
       </section>
 
       {/* -------------------------------------------------------- Beliefs */}
-      <section className="bg-shell-200/70 py-24 lg:py-32">
+      <section className="border-y hairline bg-shell-200/60 py-24 lg:py-32">
         <div className="shell-grid grid gap-14 lg:grid-cols-12 lg:gap-20">
           <Reveal className="lg:col-span-5">
             <Eyebrow>What we believe</Eyebrow>
-            <h2 className="mt-6 text-3xl leading-[1.15] font-light sm:text-4xl">
+            <h2 className="display mt-6 text-[2.125rem] sm:text-[2.75rem]">
               Four opinions we hold fairly firmly
             </h2>
             <p className="mt-5 text-base leading-relaxed text-ink-500">
@@ -59,11 +59,11 @@ export default function Studio() {
 
           <ul className="lg:col-span-7 lg:pt-4">
             {beliefs.map((b, i) => (
-              <Reveal as="li" key={b} delay={i * 80} className="flex gap-5 border-b hairline py-6">
-                <span className="mt-1 shrink-0 rounded-full bg-clay-500/15 p-1.5 text-clay-600">
-                  <Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.2} />
+              <Reveal as="li" key={b} delay={i * 80} className="flex items-baseline gap-5 border-b hairline py-6 first:border-t">
+                <span aria-hidden className="label-xs shrink-0 text-clay-600">
+                  {String(i + 1).padStart(2, '0')}
                 </span>
-                <p className="text-lg leading-relaxed font-light text-ink-900">{b}</p>
+                <p className="display text-[1.375rem] leading-snug sm:text-[1.5rem]">{b}</p>
               </Reveal>
             ))}
           </ul>
@@ -87,24 +87,24 @@ export default function Studio() {
           {team.data && (
             <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
               {team.data.map((m, i) => (
-                <Reveal key={m.id} delay={i * 80}>
+                <Reveal key={m.id} delay={i * 80} className="group">
                   <Figure
                     src={m.photoUrl}
                     alt={m.name}
                     ratio="aspect-[4/5]"
                     className="rounded-3xl"
-                    imgClassName="grayscale transition-all duration-700 ease-soft hover:grayscale-0"
+                    imgClassName="grayscale transition-all duration-700 ease-out-expo group-hover:scale-[1.03] group-hover:grayscale-0"
                   />
-                  <h3 className="mt-5 text-lg font-light">{m.name}</h3>
-                  <p className="mt-0.5 text-xs uppercase tracking-[0.14em] text-clay-600">{m.role}</p>
+                  <h3 className="display mt-5 text-[1.3125rem]">{m.name}</h3>
+                  <p className="mt-1 label-xs text-clay-600">{m.role}</p>
                   <p className="mt-3 text-sm leading-relaxed text-ink-500">{m.bio}</p>
                   {m.email && (
                     <a
                       href={`mailto:${m.email}`}
-                      className="mt-4 inline-flex items-center gap-2 text-sm text-ink-700 transition-colors hover:text-clay-600"
+                      className="mt-4 inline-flex items-center gap-2 text-sm text-ink-700 transition-colors hover:text-ink-900"
                     >
                       <Icon name="mail" className="h-4 w-4" />
-                      Email
+                      <span className="link-rule">Email</span>
                     </a>
                   )}
                 </Reveal>

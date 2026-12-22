@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useFetch } from '../lib/useFetch'
 import { site } from '../config'
-import { Button, ErrorState, Eyebrow, Figure, Reveal, SectionHeading, Spinner } from '../components/ui'
+import { Blueprint, Button, Counter, ErrorState, Eyebrow, Figure, Reveal, Rule, SectionHeading, Spinner } from '../components/ui'
 import { ProjectCard } from '../components/ProjectCard'
 import { Icon } from '../components/Icon'
 import { HeroMarker } from '../lib/hero'
@@ -27,10 +27,10 @@ export default function Home() {
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-20">
           <Reveal className="lg:col-span-7">
             <Eyebrow>The studio</Eyebrow>
-            <h2 className="mt-6 text-3xl leading-[1.15] font-light sm:text-4xl lg:text-[2.9rem]">
+            <h2 className="display mt-6 text-[2.125rem] sm:text-[2.75rem] lg:text-[3.25rem]">
               We design buildings that get better with use, not worse.
             </h2>
-            <div className="mt-8 flex flex-col gap-5 text-base leading-relaxed text-ink-500 sm:text-lg">
+            <div className="mt-8 flex flex-col gap-5 text-base leading-relaxed text-ink-500 sm:text-[1.0625rem]">
               <p>
                 Terra Atelier was founded in {site.founded} on a straightforward conviction: that a
                 building should be shaped by its site, its climate and the people who will actually
@@ -42,24 +42,29 @@ export default function Home() {
                 Every project is detailed in-house, and we stay on site until it is finished.
               </p>
             </div>
-            <Button to="/studio" variant="outline" className="mt-10 group">
+            <Button to="/studio" variant="outline" className="mt-10">
               Meet the studio
-              <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover:translate-x-1" />
+              <Icon name="arrow" className="h-4 w-4 transition-transform duration-500 ease-out-expo group-hover/btn:translate-x-1" />
             </Button>
           </Reveal>
 
           <Reveal delay={120} className="lg:col-span-5">
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-4xl bg-ink-900/10">
-              {stats.map((s) => (
-                <div key={s.label} className="bg-shell-100 p-7 sm:p-8">
+            <dl className="relative grid grid-cols-2 overflow-hidden rounded-4xl border hairline bg-shell-50">
+              <Blueprint lines={false} className="inset-0 h-full w-full opacity-[0.6]" />
+              {stats.map((s, i) => (
+                <div
+                  key={s.label}
+                  className={`relative p-7 sm:p-8 ${i % 2 === 0 ? 'border-r hairline' : ''} ${
+                    i < 2 ? 'border-b hairline' : ''
+                  }`}
+                >
                   <dt className="sr-only">{s.label}</dt>
                   <dd>
-                    <span className="block font-display text-4xl font-light text-clay-600 sm:text-5xl">
-                      {s.value}
-                    </span>
-                    <span className="mt-2 block text-xs uppercase tracking-[0.14em] text-ink-500">
-                      {s.label}
-                    </span>
+                    <Counter
+                      value={s.value}
+                      className="display block text-[2.75rem] text-ink-900 sm:text-[3.25rem]"
+                    />
+                    <span className="mt-2 block label-xs text-ink-500">{s.label}</span>
                   </dd>
                 </div>
               ))}
@@ -76,9 +81,9 @@ export default function Home() {
             title="Recent projects"
             lead="A cross-section of what the studio has been building — homes, reuse and civic work."
           />
-          <Button to="/projects" variant="ghost" className="group shrink-0">
+          <Button to="/projects" variant="ghost" className="shrink-0">
             All projects
-            <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover:translate-x-1" />
+            <Icon name="arrow" className="h-4 w-4 transition-transform duration-500 ease-out-expo group-hover/btn:translate-x-1" />
           </Button>
         </Reveal>
 
@@ -98,7 +103,7 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------- Services */}
-      <section className="mt-24 bg-shell-200/70 py-24 lg:mt-32 lg:py-32">
+      <section className="mt-24 border-y hairline bg-shell-200/60 py-24 lg:mt-32 lg:py-32">
         <div className="shell-grid">
           <Reveal>
             <SectionHeading
@@ -112,20 +117,28 @@ export default function Home() {
             {services.loading && <Spinner label="Loading services" />}
             {services.error && <ErrorState error={services.error} onRetry={services.reload} />}
             {services.data && (
-              <div className="grid gap-px overflow-hidden rounded-4xl bg-ink-900/10 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-px overflow-hidden rounded-4xl bg-ink-900/8 ring-1 ring-ink-900/8 sm:grid-cols-2 lg:grid-cols-3">
                 {services.data.map((s, i) => (
-                  <Reveal key={s.id} delay={i * 60} className="bg-shell-100">
+                  // The cell keeps its own background so the divider grid
+                  // never shows through while the contents are fading in.
+                  <div key={s.id} className="bg-shell-50">
+                    <Reveal delay={i * 60} className="h-full">
                     <Link
                       to="/services"
-                      className="group flex h-full flex-col gap-4 p-8 transition-colors duration-300 hover:bg-shell-50 lg:p-10"
+                      className="group flex h-full flex-col gap-4 p-8 transition-colors duration-500 hover:bg-shell-100 lg:p-10"
                     >
-                      <span className="w-fit rounded-2xl bg-clay-500/10 p-3 text-clay-600 transition-colors duration-300 group-hover:bg-clay-500 group-hover:text-shell-50">
-                        <Icon name={s.icon} className="h-6 w-6" />
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border hairline text-ink-900 transition-all duration-500 ease-out-expo group-hover:border-ink-900 group-hover:bg-ink-900 group-hover:text-shell-50">
+                        <Icon name={s.icon} className="h-5 w-5" />
                       </span>
-                      <h3 className="text-xl font-light">{s.title}</h3>
+                      <h3 className="display text-[1.375rem]">{s.title}</h3>
                       <p className="text-sm leading-relaxed text-ink-500">{s.summary}</p>
+                      <span className="mt-auto flex items-center gap-2 pt-4 label-xs text-ink-500 transition-colors duration-300 group-hover:text-clay-600">
+                        Learn more
+                        <Icon name="arrow" className="h-3.5 w-3.5 transition-transform duration-500 ease-out-expo group-hover:translate-x-1" />
+                      </span>
                     </Link>
-                  </Reveal>
+                    </Reveal>
+                  </div>
                 ))}
               </div>
             )}
@@ -143,45 +156,80 @@ export default function Home() {
 
 function Hero() {
   return (
-    <section className="relative flex min-h-[92svh] items-end overflow-hidden">
+    <section className="relative flex min-h-[94svh] flex-col justify-end overflow-hidden">
       <HeroMarker />
       <Figure
         src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2400&q=80"
         alt="Clay Court House — rammed-earth walls around a central courtyard"
         priority
         fill
+        imgClassName="animate-[heroZoom_2.6s_var(--ease-out-expo)_both]"
       />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/55 to-ink-900/45" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/75 via-ink-900/25 to-transparent" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/92 via-ink-900/45 to-ink-900/35" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/70 via-transparent to-transparent" />
 
-      <div className="shell-grid relative pb-20 pt-40 sm:pb-24">
-        <div className="max-w-3xl">
-          <p className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.18em] text-shell-200/80">
-            <span aria-hidden className="h-px w-6 bg-clay-400" />
-            Architecture & Interiors · San Francisco
+      <div className="shell-grid relative pb-14 pt-40">
+        <div className="max-w-4xl">
+          <p
+            data-rise
+            style={{ '--rise-delay': '120ms' }}
+            className="inline-flex items-center gap-3 label-xs text-shell-200/75"
+          >
+            <span aria-hidden className="h-1 w-1 rounded-full bg-clay-400" />
+            Architecture &amp; Interiors · San Francisco
           </p>
 
-          <h1 className="mt-7 font-display text-[2.75rem] leading-[1.05] font-light text-shell-50 sm:text-6xl lg:text-7xl">
+          <h1
+            data-rise
+            style={{ '--rise-delay': '240ms' }}
+            className="display mt-7 text-[3rem] text-shell-50 sm:text-[4.5rem] lg:text-[5.75rem]"
+          >
             Buildings made of
             <span className="block text-clay-400 italic">earth, timber and patience.</span>
           </h1>
 
-          <p className="mt-7 max-w-xl text-base leading-relaxed text-shell-200/85 sm:text-lg">
+          <p
+            data-rise
+            style={{ '--rise-delay': '380ms' }}
+            className="mt-7 max-w-xl text-base leading-relaxed text-shell-200/80 sm:text-[1.0625rem]"
+          >
             {site.descriptor} We work slowly, in few materials, and stay on site until the
             last detail is right.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button to="/projects" size="lg">View our work</Button>
-            <Button to="/contact" size="lg" variant="outline" className="border-shell-200/40 text-shell-50 hover:border-clay-400 hover:text-clay-400">
+          <div
+            data-rise
+            style={{ '--rise-delay': '500ms' }}
+            className="mt-10 flex flex-wrap items-center gap-3"
+          >
+            <Button to="/projects" size="lg" variant="invert">
+              View our work
+              <Icon name="arrow" className="h-4 w-4 transition-transform duration-500 ease-out-expo group-hover/btn:translate-x-1" />
+            </Button>
+            <Button
+              to="/contact"
+              size="lg"
+              variant="outlineLight"
+            >
               Start a project
             </Button>
           </div>
         </div>
 
-        <p className="mt-16 text-xs uppercase tracking-[0.14em] text-shell-200/50">
-          Above — Clay Court House, Sonoma
-        </p>
+        {/* Caption + scroll cue sit on the same baseline rule. */}
+        <div
+          data-rise
+          style={{ '--rise-delay': '640ms' }}
+          className="mt-16 flex items-center justify-between gap-6 border-t border-shell-200/15 pt-6"
+        >
+          <p className="label-xs text-shell-200/50">Above — Clay Court House, Sonoma</p>
+          <span className="flex items-center gap-3 label-xs text-shell-200/50">
+            Scroll
+            <span aria-hidden className="relative block h-8 w-px overflow-hidden bg-shell-200/25">
+              <span className="absolute inset-x-0 top-0 h-3 animate-[scrollcue_2s_var(--ease-soft)_infinite] bg-clay-400" />
+            </span>
+          </span>
+        </div>
       </div>
     </section>
   )
@@ -221,9 +269,10 @@ function ApproachBand() {
 
       <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:gap-x-16 lg:gap-y-14">
         {principles.map((p, i) => (
-          <Reveal as="li" key={p.n} delay={i * 80} className="border-t hairline pt-7">
-            <span className="font-display text-sm text-clay-600">{p.n}</span>
-            <h3 className="mt-3 text-2xl font-light">{p.title}</h3>
+          <Reveal as="li" key={p.n} delay={i * 80} className="group">
+            <Rule />
+            <span className="mt-6 block label-xs text-clay-600">{p.n}</span>
+            <h3 className="display mt-3 text-[1.75rem]">{p.title}</h3>
             <p className="mt-3 text-base leading-relaxed text-ink-500">{p.body}</p>
           </Reveal>
         ))}
@@ -237,29 +286,40 @@ function ApproachBand() {
 export function ContactCta() {
   return (
     <section className="shell-grid">
-      <Reveal className="relative overflow-hidden rounded-5xl bg-olive-600 px-8 py-20 text-center sm:px-16 lg:py-28">
+      <Reveal className="relative overflow-hidden rounded-5xl bg-ink-900 px-8 py-20 text-center sm:px-16 lg:py-28">
         <div
           aria-hidden
-          className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-olive-400/25 blur-3xl"
+          className="pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-olive-400/18 blur-[110px]"
         />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-40 -left-24 h-[26rem] w-[26rem] rounded-full bg-clay-500/14 blur-[110px]"
+        />
+        {/* Faint drawing grid over the ink panel, so the CTA reads as a sheet
+            rather than a flat block of colour. */}
+        <Blueprint
+          tone="light"
+          className="inset-0 h-full w-full opacity-[0.18] [mask-image:radial-gradient(75%_75%_at_50%_50%,#000,transparent)]"
+        />
+
         <div className="relative">
-          <Eyebrow className="text-shell-200/70 justify-center">Next step</Eyebrow>
-          <h2 className="mx-auto mt-6 max-w-2xl text-3xl leading-[1.15] font-light text-shell-50 sm:text-4xl lg:text-[2.75rem]">
+          <Eyebrow className="justify-center text-shell-200/60">Next step</Eyebrow>
+          <h2 className="display mx-auto mt-6 max-w-3xl text-[2.25rem] text-shell-50 sm:text-[3rem] lg:text-[3.5rem]">
             Tell us about the site, and what you want to do with it.
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-shell-200/80">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-shell-200/70">
             Every project starts with a conversation and a walk around the plot. No fee,
             no obligation, and we will tell you honestly if we are the wrong studio for it.
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Button to="/contact" size="lg" className="bg-shell-50 text-ink-900 hover:bg-shell-200">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Button to="/contact" size="lg" variant="invert">
               Get in touch
+              <Icon name="arrow" className="h-4 w-4 transition-transform duration-500 ease-out-expo group-hover/btn:translate-x-1" />
             </Button>
             <Button
               href={`mailto:${site.email}`}
               size="lg"
-              variant="outline"
-              className="border-shell-200/40 text-shell-50 hover:border-shell-50 hover:text-shell-50"
+              variant="outlineLight"
             >
               <Icon name="mail" className="h-4 w-4" />
               {site.email}

@@ -89,19 +89,19 @@ export function Prose({ text, className = '', size = 'base' }) {
         switch (b.type) {
           case 'h2':
             return (
-              <h2 key={i} className="mt-6 text-2xl font-light sm:text-[1.75rem]">
+              <h2 key={i} className="display mt-6 text-[1.75rem] sm:text-[2rem]">
                 <Inline text={b.content} />
               </h2>
             )
           case 'h3':
             return (
-              <h3 key={i} className="mt-4 text-xl font-light">
+              <h3 key={i} className="display mt-4 text-[1.375rem]">
                 <Inline text={b.content} />
               </h3>
             )
           case 'h4':
             return (
-              <h4 key={i} className="mt-2 text-lg font-normal">
+              <h4 key={i} className="mt-2 font-sans text-base font-semibold tracking-[-0.01em] text-ink-900">
                 <Inline text={b.content} />
               </h4>
             )
@@ -120,7 +120,7 @@ export function Prose({ text, className = '', size = 'base' }) {
             return (
               <blockquote
                 key={i}
-                className="border-l-2 border-clay-500 pl-6 font-display text-xl font-light text-ink-900 italic"
+                className="border-l border-clay-500 pl-6 font-display text-[1.5rem] leading-snug tracking-[-0.025em] text-ink-900 italic"
               >
                 <Inline text={b.content} />
               </blockquote>

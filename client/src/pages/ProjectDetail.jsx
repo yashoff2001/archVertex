@@ -45,22 +45,31 @@ export default function ProjectDetail() {
           alt={project.title}
           priority
           fill
+          imgClassName="animate-[heroZoom_2.6s_var(--ease-out-expo)_both]"
         />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/55 to-ink-900/35" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/70 via-ink-900/20 to-transparent" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/92 via-ink-900/50 to-ink-900/30" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/70 via-transparent to-transparent" />
 
         <div className="shell-grid relative pb-16 pt-40">
           <Link
             to="/projects"
-            className="group inline-flex items-center gap-2 text-sm text-shell-200/80 transition-colors hover:text-shell-50"
+            className="group inline-flex items-center gap-2 label-xs text-shell-200/70 transition-colors hover:text-shell-50"
           >
-            <Icon name="arrow" className="h-4 w-4 rotate-180 transition-transform duration-300 ease-soft group-hover:-translate-x-1" />
+            <Icon name="arrow" className="h-4 w-4 rotate-180 transition-transform duration-500 ease-out-expo group-hover:-translate-x-1.5" />
             All projects
           </Link>
-          <h1 className="mt-6 max-w-4xl font-display text-[2.5rem] leading-[1.06] font-light text-shell-50 sm:text-5xl lg:text-6xl">
+          <h1
+            data-rise
+            style={{ '--rise-delay': '120ms' }}
+            className="display mt-6 max-w-5xl text-[2.75rem] text-shell-50 sm:text-[4rem] lg:text-[5rem]"
+          >
             {project.title}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-shell-200/85 sm:text-lg">
+          <p
+            data-rise
+            style={{ '--rise-delay': '260ms' }}
+            className="mt-6 max-w-2xl text-base leading-relaxed text-shell-200/80 sm:text-[1.0625rem]"
+          >
             {project.summary}
           </p>
         </div>
@@ -71,17 +80,17 @@ export default function ProjectDetail() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-20">
           <Reveal className="lg:col-span-4">
             <Eyebrow>Project facts</Eyebrow>
-            <dl className="mt-7 flex flex-col">
+            <dl className="mt-7 flex flex-col border-t hairline">
               {facts.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-6 border-b hairline py-4">
-                  <dt className="text-sm text-ink-500">{label}</dt>
+                <div key={label} className="flex items-baseline justify-between gap-6 border-b hairline py-4">
+                  <dt className="label-xs text-ink-500">{label}</dt>
                   <dd className="text-right text-sm font-medium text-ink-900">{value}</dd>
                 </div>
               ))}
             </dl>
-            <Button to="/contact" variant="outline" size="sm" className="mt-8 group">
+            <Button to="/contact" variant="outline" size="sm" className="mt-8">
               Discuss a similar project
-              <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover:translate-x-1" />
+              <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover/btn:translate-x-1" />
             </Button>
           </Reveal>
 
@@ -121,9 +130,9 @@ export default function ProjectDetail() {
         <section className="shell-grid py-24">
           <Reveal className="flex flex-wrap items-end justify-between gap-6 border-t hairline pt-12">
             <h2 className="text-2xl font-light sm:text-3xl">More from the studio</h2>
-            <Button to="/projects" variant="ghost" size="sm" className="group">
+            <Button to="/projects" variant="ghost" size="sm">
               All projects
-              <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover:translate-x-1" />
+              <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover/btn:translate-x-1" />
             </Button>
           </Reveal>
 

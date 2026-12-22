@@ -36,7 +36,7 @@ export default function Projects() {
             <div
               role="group"
               aria-label="Filter projects by category"
-              className="flex flex-wrap gap-2.5 border-y hairline py-5"
+              className="sticky top-[4.5rem] z-30 -mx-6 flex flex-wrap items-center gap-2 border-y hairline frost px-6 py-4 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"
             >
               {categories.map((c) => {
                 const isActive = c === active
@@ -46,17 +46,25 @@ export default function Projects() {
                     type="button"
                     onClick={() => setActive(c)}
                     aria-pressed={isActive}
-                    className={`rounded-full px-5 py-2 text-sm transition-all duration-300 ease-soft ${
+                    className={`group/pill relative overflow-hidden rounded-full px-4 py-2 text-[0.8125rem] tracking-[-0.01em] transition-colors duration-400 ease-out-expo ${
                       isActive
-                        ? 'bg-ink-900 text-shell-50'
-                        : 'border hairline text-ink-500 hover:border-clay-500 hover:text-clay-600'
+                        ? 'border border-transparent text-shell-50 shadow-soft'
+                        : 'border hairline text-ink-500 hover:text-ink-900'
                     }`}
                   >
-                    {c}
+                    {/* The ink fill springs out from the centre when a pill is
+                        chosen, so switching filters reads as one movement. */}
+                    <span
+                      aria-hidden
+                      className={`absolute inset-0 rounded-full bg-ink-900 transition-transform duration-500 ease-spring ${
+                        isActive ? 'scale-100' : 'scale-0'
+                      }`}
+                    />
+                    <span className="relative">{c}</span>
                   </button>
                 )
               })}
-              <span className="ml-auto self-center text-sm text-ink-500">
+              <span className="ml-auto self-center label-xs text-ink-500">
                 {visible.length} {visible.length === 1 ? 'project' : 'projects'}
               </span>
             </div>
@@ -66,7 +74,7 @@ export default function Projects() {
                 We have not published anything in this category. Try another filter.
               </EmptyState>
             ) : (
-              <div className="mt-16 grid gap-x-8 gap-y-16 sm:grid-cols-2">
+              <div key={active} className="mt-16 grid gap-x-8 gap-y-16 sm:grid-cols-2">
                 {visible.map((p, i) => (
                   <Reveal
                     key={p.id}

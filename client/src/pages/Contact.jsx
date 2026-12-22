@@ -97,8 +97,8 @@ export default function Contact() {
               />
             </div>
 
-            <div className="mt-10 rounded-3xl bg-shell-200/70 p-7">
-              <h2 className="text-lg font-light">Before you write</h2>
+            <div className="mt-10 rounded-3xl border hairline bg-shell-50 p-7 shadow-soft">
+              <h2 className="display text-[1.3125rem]">Before you write</h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-500">
                 It helps enormously if you can include the address or parcel number, any
                 planning history you know of, and roughly when you would like to be on site.
@@ -110,11 +110,11 @@ export default function Contact() {
           {/* ---------------------------------------------------- Form */}
           <Reveal delay={100} className="lg:col-span-8">
             {status === 'sent' ? (
-              <div className="rounded-4xl border border-olive-500/30 bg-olive-500/8 p-10 text-center sm:p-14">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive-500 text-shell-50">
+              <div className="rounded-4xl border hairline bg-shell-50 p-10 text-center shadow-soft sm:p-14">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive-500 text-shell-50 shadow-lift">
                   <Icon name="check" className="h-7 w-7" strokeWidth={2} />
                 </span>
-                <h2 className="mt-6 text-2xl font-light">Thank you — that's with us.</h2>
+                <h2 className="display mt-7 text-[1.875rem]">Thank you — that's with us.</h2>
                 <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-ink-500">
                   One of the partners will read it and come back to you within two working days,
                   usually sooner.
@@ -178,8 +178,10 @@ export default function Contact() {
 /* ------------------------------------------------------------ Form parts */
 
 const fieldClass =
-  'w-full rounded-2xl border bg-shell-50 px-5 py-3.5 text-base text-ink-900 transition-colors duration-200 ' +
-  'placeholder:text-ink-500/55 focus:border-clay-500 focus:outline-none'
+  'w-full rounded-xl border bg-shell-50 px-4 py-3.5 text-base text-ink-900 shadow-soft ' +
+  'transition-[border-color,box-shadow,background-color] duration-300 ease-out-expo ' +
+  'placeholder:text-ink-500/50 hover:border-ink-900/25 ' +
+  'focus:border-ink-900 focus:shadow-lift focus:outline-none'
 
 /**
  * Both controls take a descriptor from enquiryForm.js, so the input's `name`
@@ -238,10 +240,10 @@ function Select({ field, value, onChange, error }) {
         value={value}
         onChange={onChange}
         aria-invalid={error ? 'true' : undefined}
-        className={`${fieldClass} appearance-none border-ink-900/15 bg-[length:1rem] bg-[right_1.25rem_center] bg-no-repeat pr-12`}
+        className={`${fieldClass} appearance-none border-ink-900/15 bg-size-[1rem] bg-position-[right_1.1rem_center] bg-no-repeat pr-12`}
         style={{
           backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236B635A' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E\")",
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2376766E' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E\")",
         }}
       >
         <option value="">{field.placeholder}</option>
@@ -260,14 +262,14 @@ function ContactLine({ icon, label, value, href }) {
   const body = <span className="whitespace-pre-line">{value}</span>
   return (
     <div className="flex gap-4">
-      <span className="mt-0.5 shrink-0 rounded-2xl bg-clay-500/10 p-2.5 text-clay-600">
+      <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border hairline bg-shell-50 text-ink-900">
         <Icon name={icon} className="h-5 w-5" />
       </span>
       <div>
-        <p className="text-xs uppercase tracking-[0.14em] text-ink-500">{label}</p>
+        <p className="label-xs text-ink-500">{label}</p>
         <p className="mt-1.5 text-base text-ink-900">
           {href ? (
-            <a href={href} className="transition-colors hover:text-clay-600">{body}</a>
+            <a href={href} className="link-rule">{body}</a>
           ) : (
             body
           )}
