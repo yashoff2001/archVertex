@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { nav, site } from '../config'
 import { useHeroState } from '../lib/hero'
+import { rise } from '../lib/motion'
 import { Button } from './ui'
 import { Icon } from './Icon'
 
@@ -11,6 +12,7 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const { hasHero } = useHeroState()
+  const mobileNavRef = useRef(null)
 
   useEffect(() => {
     const onScroll = () => {
@@ -33,6 +35,18 @@ export function Header() {
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
+  }, [open])
+
+  // Stagger the mobile links in each time the panel opens.
+  useEffect(() => {
+    if (!open) return
+    return rise(Array.from(mobileNavRef.current?.children ?? []), {
+      delay: 40,
+      gap: 50,
+      distance: 18,
+      blur: 3,
+      duration: 520,
+    })
   }, [open])
 
   // Light-on-dark while sitting over an un-scrolled hero.
@@ -134,13 +148,11 @@ export function Header() {
         hidden={!open}
         className="fixed inset-0 z-40 flex flex-col bg-shell-100 pt-28 md:hidden"
       >
-        <nav aria-label="Mobile" className="shell-grid flex flex-col">
+        <nav ref={mobileNavRef} aria-label="Mobile" className="shell-grid flex flex-col">
           {[...nav, { label: 'Contact', to: '/contact' }].map((item, i) => (
             <NavLink
               key={item.to}
               to={item.to}
-              data-rise={open ? '' : undefined}
-              style={{ '--rise-delay': `${60 + i * 50}ms` }}
               className={({ isActive }) =>
                 `group flex items-baseline justify-between border-b hairline py-6 transition-colors duration-300 ${
                   isActive ? 'text-ink-900' : 'text-ink-500'

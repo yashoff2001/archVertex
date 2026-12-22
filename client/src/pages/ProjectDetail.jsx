@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useFetch } from '../lib/useFetch'
@@ -5,12 +6,33 @@ import { Button, ErrorState, Eyebrow, Figure, Reveal, Spinner } from '../compone
 import { Prose } from '../components/Prose'
 import { Icon } from '../components/Icon'
 import { HeroMarker } from '../lib/hero'
+import { parallax, rise, settleImage } from '../lib/motion'
 import { ContactCta } from './Home'
 
 export default function ProjectDetail() {
   const { slug } = useParams()
   const { data: project, error, loading, reload } = useFetch(() => api.project(slug), [slug])
   const others = useFetch(() => api.projects(), [])
+
+  const sectionRef = useRef(null)
+  const imageRef = useRef(null)
+  const contentRef = useRef(null)
+
+  // The hero only exists once the project has loaded, so both effects are
+  // keyed on it; before that the refs are empty and the helpers no-op.
+  useLayoutEffect(() => {
+    const items = contentRef.current?.querySelectorAll('[data-rise]')
+    return rise(Array.from(items ?? []), { delay: 120, gap: 140 })
+  }, [project])
+
+  useLayoutEffect(() => {
+    const stopSettle = settleImage(imageRef.current, { from: 1.22, to: 1.1 })
+    const stopParallax = parallax(imageRef.current, { trigger: sectionRef.current, distance: '4%' })
+    return () => {
+      stopSettle()
+      stopParallax()
+    }
+  }, [project])
 
   if (loading) return <div className="pt-44"><Spinner label="Loading project" /></div>
 
@@ -38,20 +60,16 @@ export default function ProjectDetail() {
   return (
     <>
       {/* -------------------------------------------------------- Hero */}
-      <section className="relative flex min-h-[72svh] items-end overflow-hidden">
+      <section ref={sectionRef} className="relative flex min-h-[72svh] items-end overflow-hidden">
         <HeroMarker />
-        <Figure
-          src={project.heroImageUrl}
-          alt={project.title}
-          priority
-          fill
-          imgClassName="animate-[heroZoom_2.6s_var(--ease-out-expo)_both]"
-        />
+        <div ref={imageRef} className="absolute inset-0">
+          <Figure src={project.heroImageUrl} alt={project.title} priority fill />
+        </div>
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/92 via-ink-900/50 to-ink-900/30" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/70 via-transparent to-transparent" />
 
-        <div className="shell-grid relative pb-16 pt-40">
-          <Link
+        <div ref={contentRef} className="shell-grid relative pb-16 pt-40">
+          <Link data-rise
             to="/projects"
             className="group inline-flex items-center gap-2 label-xs text-shell-200/70 transition-colors hover:text-shell-50"
           >
@@ -60,14 +78,12 @@ export default function ProjectDetail() {
           </Link>
           <h1
             data-rise
-            style={{ '--rise-delay': '120ms' }}
             className="display mt-6 max-w-5xl text-[2.75rem] text-shell-50 sm:text-[4rem] lg:text-[5rem]"
           >
             {project.title}
           </h1>
           <p
             data-rise
-            style={{ '--rise-delay': '260ms' }}
             className="mt-6 max-w-2xl text-base leading-relaxed text-shell-200/80 sm:text-[1.0625rem]"
           >
             {project.summary}

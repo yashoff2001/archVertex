@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useId, useRef, useState } from 'react' 
+import { useEffect, useId, useRef, useState } from 'react'
+import { countUp, drawIn, riseOnScroll, wipeIn } from '../lib/motion'
 
 /* ------------------------------------------------------------------ Button */
 
@@ -72,41 +73,31 @@ export function Button({
 
 /* ----------------------------------------------------------------- Reveal */
 
-/** Fades its children in once they scroll into view. */
-export function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }) {
+/**
+ * Fades its children in once they scroll into view.
+ *
+ * Pass `childSelector` to stagger the matching descendants instead of
+ * moving the whole wrapper as one block.
+ */
+export function Reveal({
+  children,
+  delay = 0,
+  distance = 24,
+  childSelector,
+  childStagger = 90,
+  className = '',
+  as: Tag = 'div',
+}) {
   const ref = useRef(null)
-  const [visible, setVisible] = useState(false)
 
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
+  useEffect(
+    () => riseOnScroll(ref.current, { delay, distance, childSelector, childStagger }),
+    [delay, distance, childSelector, childStagger],
+  )
 
-    if (!('IntersectionObserver' in window)) {
-      setVisible(true)
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-    )
-
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
+  // `reveal` only sets the pre-animation state; anime.js drives the rest.
   return (
-    <Tag
-      ref={ref}
-      data-visible={visible}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`reveal ${className}`}
-    >
+    <Tag ref={ref} className={`reveal ${className}`}>
       {children}
     </Tag>
   )
@@ -238,39 +229,8 @@ export function Counter({ value, duration = 1600, className = '' }) {
   const decimals = match?.[2].includes('.') ? match[2].split('.')[1].length : 0
 
   useEffect(() => {
-    const node = ref.current
-    if (!node || target === null) return
-
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced || !('IntersectionObserver' in window)) {
-      setShown(target)
-      return
-    }
-
-    let frame
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        observer.disconnect()
-
-        const started = performance.now()
-        const tick = (now) => {
-          const t = Math.min(1, (now - started) / duration)
-          // Ease-out so the number settles rather than stopping dead.
-          const eased = 1 - Math.pow(1 - t, 3)
-          setShown(target * eased)
-          if (t < 1) frame = requestAnimationFrame(tick)
-        }
-        frame = requestAnimationFrame(tick)
-      },
-      { threshold: 0.4 },
-    )
-
-    observer.observe(node)
-    return () => {
-      observer.disconnect()
-      if (frame) cancelAnimationFrame(frame)
-    }
+    if (target === null) return
+    return countUp(ref.current, target, { duration, onValue: setShown })
   }, [target, duration])
 
   // Non-numeric values are rendered as given.
@@ -303,8 +263,13 @@ export function Blueprint({ className = '', lines = true, tone = 'ink' }) {
   const fine = `bp-fine-${uid}`
   const coarse = `bp-coarse-${uid}`
 
+  const ref = useRef(null)
+  // The setting-out lines draw themselves on once the motif is in view.
+  useEffect(() => (lines ? drawIn(ref.current, '[data-draw]') : undefined), [lines])
+
   return (
     <svg
+      ref={ref}
       aria-hidden
       // The tone sets the stroke colour via currentColor. It is applied
       // before `className` so a caller can still override it.
@@ -330,9 +295,9 @@ export function Blueprint({ className = '', lines = true, tone = 'ink' }) {
       {lines && (
         <g className="text-clay-500" stroke="currentColor" strokeWidth="1.1" opacity="0.5">
           {/* Setting-out lines and a radius, drawn on once in view. */}
-          <circle cx="300" cy="100" r="62" className="draw" style={{ '--draw-len': 400 }} />
-          <path d="M40 360 L200 200 L360 300" className="draw" style={{ '--draw-len': 500, '--draw-delay': '300ms' }} />
-          <path d="M200 40 L200 360" className="draw" strokeDasharray="4 6" opacity="0.4" />
+          <circle cx="300" cy="100" r="62" data-draw />
+          <path d="M40 360 L200 200 L360 300" data-draw />
+          <path d="M200 40 L200 360" data-draw opacity="0.4" />
         </g>
       )}
     </svg>
@@ -345,33 +310,14 @@ export function Blueprint({ className = '', lines = true, tone = 'ink' }) {
  */
 export function DrawRule({ className = '' }) {
   const ref = useRef(null)
-  const [visible, setVisible] = useState(false)
 
-  useEffect(() => {
-    const node = ref.current
-    if (!node || !('IntersectionObserver' in window)) {
-      setVisible(true)
-      return
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.9 },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
+  useEffect(() => wipeIn(ref.current), [])
 
   return (
     <span
       ref={ref}
       aria-hidden
-      data-visible={visible}
-      className={`draw-rule block h-px w-full bg-ink-900/15 ${className}`}
+      className={`block h-px w-full origin-left bg-ink-900/15 ${className}`}
     />
   )
 }

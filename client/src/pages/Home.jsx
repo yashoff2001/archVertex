@@ -1,5 +1,7 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
+import { parallax, rise, scrollCue, settleImage } from '../lib/motion'
 import { useFetch } from '../lib/useFetch'
 import { site } from '../config'
 import { Blueprint, Button, Counter, ErrorState, Eyebrow, Figure, Reveal, Rule, SectionHeading, Spinner } from '../components/ui'
@@ -155,24 +157,52 @@ export default function Home() {
 /* ------------------------------------------------------------------ Hero */
 
 function Hero() {
+  const sectionRef = useRef(null)
+  const imageRef = useRef(null)
+  const contentRef = useRef(null)
+  const cueRef = useRef(null)
+
+  // Hero copy rises in sequence as soon as the page paints.
+  useLayoutEffect(() => {
+    const items = contentRef.current?.querySelectorAll('[data-rise]')
+    return rise(Array.from(items ?? []), { delay: 140, gap: 130 })
+  }, [])
+
+  // The photograph settles out of an overscale, then drifts with the scroll.
+  // It keeps a little scale in hand so the parallax never exposes an edge.
+  useLayoutEffect(() => {
+    const stopSettle = settleImage(imageRef.current, { from: 1.22, to: 1.1 })
+    const stopParallax = parallax(imageRef.current, {
+      trigger: sectionRef.current,
+      distance: '4%',
+    })
+    return () => {
+      stopSettle()
+      stopParallax()
+    }
+  }, [])
+
+  // Travelling tick in the scroll cue.
+  useLayoutEffect(() => scrollCue(cueRef.current), [])
+
   return (
-    <section className="relative flex min-h-[94svh] flex-col justify-end overflow-hidden">
+    <section ref={sectionRef} className="relative flex min-h-[94svh] flex-col justify-end overflow-hidden">
       <HeroMarker />
-      <Figure
-        src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2400&q=80"
-        alt="Clay Court House — rammed-earth walls around a central courtyard"
-        priority
-        fill
-        imgClassName="animate-[heroZoom_2.6s_var(--ease-out-expo)_both]"
-      />
+      <div ref={imageRef} className="absolute inset-0">
+        <Figure
+          src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2400&q=80"
+          alt="Clay Court House — rammed-earth walls around a central courtyard"
+          priority
+          fill
+        />
+      </div>
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-900/92 via-ink-900/45 to-ink-900/35" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-900/70 via-transparent to-transparent" />
 
-      <div className="shell-grid relative pb-14 pt-40">
+      <div ref={contentRef} className="shell-grid relative pb-14 pt-40">
         <div className="max-w-4xl">
           <p
             data-rise
-            style={{ '--rise-delay': '120ms' }}
             className="inline-flex items-center gap-3 label-xs text-shell-200/75"
           >
             <span aria-hidden className="h-1 w-1 rounded-full bg-clay-400" />
@@ -181,7 +211,6 @@ function Hero() {
 
           <h1
             data-rise
-            style={{ '--rise-delay': '240ms' }}
             className="display mt-7 text-[3rem] text-shell-50 sm:text-[4.5rem] lg:text-[5.75rem]"
           >
             Buildings made of
@@ -190,7 +219,6 @@ function Hero() {
 
           <p
             data-rise
-            style={{ '--rise-delay': '380ms' }}
             className="mt-7 max-w-xl text-base leading-relaxed text-shell-200/80 sm:text-[1.0625rem]"
           >
             {site.descriptor} We work slowly, in few materials, and stay on site until the
@@ -199,7 +227,6 @@ function Hero() {
 
           <div
             data-rise
-            style={{ '--rise-delay': '500ms' }}
             className="mt-10 flex flex-wrap items-center gap-3"
           >
             <Button to="/projects" size="lg" variant="invert">
@@ -219,14 +246,13 @@ function Hero() {
         {/* Caption + scroll cue sit on the same baseline rule. */}
         <div
           data-rise
-          style={{ '--rise-delay': '640ms' }}
           className="mt-16 flex items-center justify-between gap-6 border-t border-shell-200/15 pt-6"
         >
           <p className="label-xs text-shell-200/50">Above — Clay Court House, Sonoma</p>
           <span className="flex items-center gap-3 label-xs text-shell-200/50">
             Scroll
             <span aria-hidden className="relative block h-8 w-px overflow-hidden bg-shell-200/25">
-              <span className="absolute inset-x-0 top-0 h-3 animate-[scrollcue_2s_var(--ease-soft)_infinite] bg-clay-400" />
+              <span ref={cueRef} className="absolute inset-x-0 top-0 h-3 bg-clay-400" />
             </span>
           </span>
         </div>
