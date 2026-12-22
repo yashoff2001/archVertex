@@ -6,39 +6,44 @@ export function ProjectCard({ project, priority = false, ratio = 'aspect-[4/3]' 
   return (
     <article className="group">
       <Link to={`/projects/${project.slug}`} className="block focus-visible:outline-none">
-        <Figure
-          src={project.heroImageUrl}
-          alt={project.title}
-          ratio={ratio}
-          priority={priority}
-          className="rounded-3xl"
-          imgClassName="transition-transform duration-[900ms] ease-soft group-hover:scale-[1.04]"
-        />
+        <div className="lift relative overflow-hidden rounded-3xl group-hover:-translate-y-1.5 group-hover:shadow-lift">
+          <Figure
+            src={project.heroImageUrl}
+            alt={project.title}
+            ratio={ratio}
+            priority={priority}
+            imgClassName="transition-transform duration-[1200ms] ease-out-expo group-hover:scale-[1.05]"
+          />
 
-        <div className="mt-5 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 text-xs uppercase tracking-[0.14em] text-ink-500">
-              <span>{project.category}</span>
-              <span aria-hidden className="h-px w-3 bg-ink-900/20" />
-              <span>{project.year}</span>
-            </div>
-            <h3 className="mt-2 text-xl font-light transition-colors duration-300 group-hover:text-clay-600 sm:text-[1.4rem]">
-              {project.title}
-            </h3>
-            <p className="mt-1 text-sm text-ink-500">{project.location}</p>
-          </div>
-
+          {/* Scrim + floating affordance, revealed on hover. */}
           <span
             aria-hidden
-            className="mt-1 shrink-0 rounded-full border hairline p-2 text-ink-500 transition-all duration-300 ease-soft group-hover:border-clay-500 group-hover:bg-clay-500 group-hover:text-shell-50"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-900/55 via-transparent to-transparent opacity-0 transition-opacity duration-500 ease-out-expo group-hover:opacity-100"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-shell-50 text-ink-900 opacity-0 shadow-lift transition-all duration-500 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100"
           >
-            <Icon name="arrow" className="h-4 w-4" />
+            <Icon name="arrow" className="h-4 w-4" strokeWidth={1.75} />
           </span>
         </div>
 
-        {project.summary && (
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-500">{project.summary}</p>
-        )}
+        <div className="mt-5">
+          <div className="flex items-center gap-2.5 label-xs text-ink-500">
+            <span>{project.category}</span>
+            <span aria-hidden className="h-px w-4 bg-ink-900/20" />
+            <span>{project.year}</span>
+          </div>
+
+          <h3 className="display mt-2.5 text-[1.5rem] transition-colors duration-300 group-hover:text-clay-600 sm:text-[1.625rem]">
+            {project.title}
+          </h3>
+          <p className="mt-1 text-sm text-ink-500">{project.location}</p>
+
+          {project.summary && (
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-500">{project.summary}</p>
+          )}
+        </div>
       </Link>
     </article>
   )

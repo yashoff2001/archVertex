@@ -32,24 +32,24 @@ export default function Services() {
         {data && (
           <div className="flex flex-col">
             {data.map((s, i) => (
-              <Reveal key={s.id} delay={40}>
+              <Reveal key={s.id} delay={Math.min(i, 3) * 70}>
                 <article className="grid gap-8 border-t hairline py-12 lg:grid-cols-12 lg:gap-16 lg:py-16">
                   <div className="lg:col-span-4">
                     <div className="flex items-start gap-5">
-                      <span className="shrink-0 rounded-2xl bg-clay-500/10 p-3.5 text-clay-600">
-                        <Icon name={s.icon} className="h-6 w-6" />
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border hairline bg-shell-50 text-ink-900 shadow-soft">
+                        <Icon name={s.icon} className="h-5 w-5" />
                       </span>
                       <div>
-                        <span className="font-display text-sm text-ink-500">
+                        <span className="label-xs text-clay-600">
                           {String(i + 1).padStart(2, '0')}
                         </span>
-                        <h2 className="mt-1 text-2xl font-light sm:text-[1.75rem]">{s.title}</h2>
+                        <h2 className="display mt-1.5 text-[1.75rem] sm:text-[2rem]">{s.title}</h2>
                       </div>
                     </div>
                   </div>
 
                   <div className="lg:col-span-8">
-                    <p className="text-lg leading-relaxed text-ink-900">{s.summary}</p>
+                    <p className="text-[1.125rem] leading-relaxed text-ink-900">{s.summary}</p>
                     {s.description && <Prose text={s.description} className="mt-5" />}
                   </div>
                 </article>
@@ -60,10 +60,10 @@ export default function Services() {
       </section>
 
       {/* -------------------------------------------------------- Process */}
-      <section className="mt-16 bg-shell-200/70 py-24 lg:py-32">
+      <section className="mt-16 border-y hairline bg-shell-200/60 py-24 lg:py-32">
         <div className="shell-grid">
           <Reveal>
-            <h2 className="max-w-2xl text-3xl leading-[1.15] font-light sm:text-4xl">
+            <h2 className="display max-w-3xl text-[2.125rem] sm:text-[2.75rem] lg:text-[3.25rem]">
               A typical project, stage by stage
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-500 sm:text-lg">
@@ -72,13 +72,17 @@ export default function Services() {
             </p>
           </Reveal>
 
-          <ol className="mt-16 grid gap-px overflow-hidden rounded-4xl bg-ink-900/10 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-16 grid gap-px overflow-hidden rounded-4xl bg-ink-900/8 ring-1 ring-ink-900/8 sm:grid-cols-2 lg:grid-cols-5">
             {phases.map((p, i) => (
-              <Reveal as="li" key={p.label} delay={i * 70} className="flex flex-col gap-3 bg-shell-100 p-7">
-                <span className="text-xs uppercase tracking-[0.16em] text-clay-600">{p.label}</span>
-                <h3 className="text-lg font-light">{p.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-500">{p.body}</p>
-              </Reveal>
+              // The cell carries the background so the divider grid never
+              // shows through while the contents are fading in.
+              <li key={p.label} className="bg-shell-50">
+                <Reveal delay={i * 70} className="flex h-full flex-col gap-3 p-7">
+                  <span className="label-xs text-clay-600">{p.label}</span>
+                  <h3 className="display text-[1.3125rem]">{p.title}</h3>
+                  <p className="text-sm leading-relaxed text-ink-500">{p.body}</p>
+                </Reveal>
+              </li>
             ))}
           </ol>
         </div>

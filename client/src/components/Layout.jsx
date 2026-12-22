@@ -12,11 +12,17 @@ export function Layout() {
   }, [pathname])
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="grain flex min-h-screen flex-col">
+      {/* Remounting on every navigation restarts both animations: a hairline
+          sweeps the top of the window while the new route rises into place. */}
+      <span key={`sweep-${pathname}`} aria-hidden className="page-sweep" />
+
       <Header />
-      <main id="main" className="flex-1">
+
+      <main key={pathname} id="main" className="page-enter flex-1">
         <Outlet />
       </main>
+
       <Footer />
     </div>
   )

@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react'
 import { Icon } from '../../components/Icon'
 
 export const inputClass =
-  'w-full rounded-xl border border-ink-900/15 bg-shell-50 px-4 py-2.5 text-sm text-ink-900 ' +
-  'transition-colors placeholder:text-ink-500/50 focus:border-clay-500 focus:outline-none'
+  'w-full rounded-lg border border-ink-900/12 bg-shell-50 px-3.5 py-2.5 text-sm text-ink-900 ' +
+  'shadow-soft transition-[border-color,box-shadow] duration-300 ease-out-expo ' +
+  'placeholder:text-ink-500/45 hover:border-ink-900/25 focus:border-ink-900 focus:outline-none'
 
 export function AdminField({ label, as = 'input', hint, error, className = '', ...rest }) {
   const Tag = as
@@ -65,7 +66,7 @@ export function Toggle({ label, checked, onChange, description }) {
 
 export function AdminCard({ title, action, children, className = '' }) {
   return (
-    <section className={`rounded-3xl border hairline bg-shell-50 ${className}`}>
+    <section className={`overflow-hidden rounded-2xl border hairline bg-shell-50 shadow-soft ${className}`}>
       {(title || action) && (
         <header className="flex items-center justify-between gap-4 border-b hairline px-6 py-4">
           {title && <h2 className="text-sm font-medium text-ink-900">{title}</h2>}
@@ -95,7 +96,7 @@ export function Toast({ message, tone = 'good', onDismiss }) {
   return (
     <div
       role="status"
-      className={`fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full px-5 py-3 text-sm shadow-lg ${
+      className={`fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full px-5 py-3 text-sm shadow-lift animate-[toastIn_0.5s_var(--ease-spring)_both] ${
         tone === 'good' ? 'bg-olive-600 text-shell-50' : 'bg-clay-600 text-shell-50'
       }`}
     >
