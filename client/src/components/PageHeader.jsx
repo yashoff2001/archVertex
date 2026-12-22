@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Blueprint, Eyebrow } from './ui'
+import { SplitHeading } from './motion'
 import { drift, rise } from '../lib/motion'
 
 /** Shared top-of-page banner for the inner pages. */
@@ -37,9 +38,14 @@ export function PageHeader({ eyebrow, title, lead, children }) {
           </div>
         )}
 
-        <h1 data-rise className="display mt-6 text-[2.75rem] sm:text-[4rem] lg:text-[4.75rem]">
+        <SplitHeading
+          as="h1"
+          delay={120}
+          gap={100}
+          className="display mt-6 text-[2.75rem] sm:text-[4rem] lg:text-[4.75rem]"
+        >
           {title}
-        </h1>
+        </SplitHeading>
 
         {lead && (
           <p data-rise className="mt-7 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-500 sm:text-lg">

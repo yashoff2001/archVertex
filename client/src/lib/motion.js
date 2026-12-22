@@ -9,7 +9,7 @@
  * Each helper returns a cleanup function, so it can be returned straight
  * from a `useEffect`.
  */
-import { animate, createTimeline, onScroll, stagger, svg, utils } from 'animejs'
+import { animate, createTimeline, onScroll, stagger, svg, text, utils } from 'animejs'
 
 /* Mirrors the easing tokens in index.css, so JS and CSS motion match. */
 export const easeSoft = 'cubicBezier(0.22, 0.61, 0.36, 1)'
@@ -115,6 +115,11 @@ export function riseOnScroll(node, {
   const hidden = { opacity: 0, y: distance, filter: `blur(${blur}px)` }
   const shown = { opacity: 1, y: 0, filter: 'blur(0px)' }
 
+  // When the children are the ones moving, the wrapper has to come out of
+  // the `reveal` class's pre-animation state itself — nothing else will
+  // clear it, and it would keep the whole block invisible.
+  if (childSelector) utils.set(node, shown)
+
   if (prefersReducedMotion()) {
     utils.set(targets, shown)
     return noop
@@ -138,6 +143,91 @@ export function riseOnScroll(node, {
   return () => {
     stop()
     animation?.pause()
+  }
+}
+
+/* ------------------------------------------------------------ Split text */
+
+/**
+ * Splits a heading into lines and lifts each one out from behind a mask,
+ * the way a printed line would be uncovered. Re-splits on resize, so the
+ * reveal survives a reflow.
+ *
+ * @param {HTMLElement} node
+ * @param {{ delay?: number, gap?: number, onScroll?: boolean }} options
+ * @returns {() => void} cleanup
+ */
+export function revealLines(node, { delay = 0, gap = 90, onScroll: whenInView = false } = {}) {
+  if (!node) return noop
+
+  if (prefersReducedMotion()) return noop
+
+  // `accessible` keeps the original text in the a11y tree; `wrap: 'clip'`
+  // gives every line its own overflow-hidden mask to travel out of.
+  const split = text.splitText(node, {
+    lines: { wrap: 'clip' },
+    accessible: true,
+  })
+
+  let cancelled = false
+  let stop = noop
+
+  split.addEffect(({ lines }) => {
+    if (cancelled) return undefined
+
+    const play = () =>
+      animate(lines, {
+        y: ['110%', '0%'],
+        opacity: [0, 1],
+        duration: duration.slow,
+        delay: stagger(gap, { start: delay }),
+        ease: easeOutExpo,
+      })
+
+    if (!whenInView) return play()
+
+    utils.set(lines, { y: '110%', opacity: 0 })
+    stop = onceInView(node, play)
+    return () => stop()
+  })
+
+  return () => {
+    cancelled = true
+    stop()
+    split.revert()
+  }
+}
+
+/* -------------------------------------------------------------- Marquee */
+
+/**
+ * Scrolls a track sideways, for ever. The caller renders the content
+ * twice; the track travels exactly half its width, so the seam never
+ * shows.
+ *
+ * @returns {() => void} cleanup
+ */
+export function marquee(node, { duration: dur = 32000, reverse = false } = {}) {
+  if (!node || prefersReducedMotion()) return noop
+
+  const animation = animate(node, {
+    x: reverse ? ['-50%', '0%'] : ['0%', '-50%'],
+    duration: dur,
+    ease: 'linear',
+    loop: true,
+  })
+
+  // Slow right down while the pointer is over it, rather than stopping
+  // dead — the band stays readable without the motion snapping off.
+  const slow = () => { animation.speed = 0.15 }
+  const resume = () => { animation.speed = 1 }
+  node.addEventListener('pointerenter', slow)
+  node.addEventListener('pointerleave', resume)
+
+  return () => {
+    node.removeEventListener('pointerenter', slow)
+    node.removeEventListener('pointerleave', resume)
+    animation.revert()
   }
 }
 
@@ -368,10 +458,26 @@ export function pageTransition({ page, sweep }) {
 
   if (page) {
     utils.set(page, { opacity: 0, y: 12 })
-    timeline.add(page, { opacity: [0, 1], y: [12, 0], duration: 600 }, 60)
+    timeline.add(
+      page,
+      {
+        opacity: [0, 1],
+        y: [12, 0],
+        duration: 600,
+        // Drop the inline styles once the page has arrived. Left in place,
+        // the transform would make `main` the containing block for every
+        // fixed-position descendant inside the page, and the opacity would
+        // trap them in its stacking context.
+        onComplete: () => {
+          page.style.transform = ''
+          page.style.opacity = ''
+        },
+      },
+      60,
+    )
   }
 
   return () => timeline.revert()
 }
 
-export { animate, createTimeline, onScroll, stagger, svg, utils }
+export { animate, createTimeline, onScroll, stagger, svg, text, utils }
